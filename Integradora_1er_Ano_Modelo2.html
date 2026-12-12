@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Integrative Test - Model 2 (1° Año CABA)</title>
+    <style>
+        :root { --primary: #065f46; --secondary: #059669; --danger: #dc2626; --bg: #f1f5f9; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: #1e293b; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+        input, select { user-select: text !important; -webkit-user-select: text !important; }
+        #start-screen, #end-screen, #locked-screen { position: fixed; inset: 0; background: #0f172a; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; padding: 20px; text-align: center; }
+        .card-start { background: #1e293b; padding: 30px; border-radius: 12px; max-width: 520px; width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .card-start input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 16px; }
+        button { background: var(--secondary); color: white; border: none; padding: 12px 24px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; margin: 5px; }
+        button:hover { background: #047857; }
+        header { position: sticky; top: 0; background: var(--primary); color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+        #timer { font-size: 22px; font-weight: bold; background: #0f172a; padding: 6px 15px; border-radius: 6px; color: #34d399; }
+        #alert-badge { background: var(--danger); padding: 6px 12px; border-radius: 6px; font-weight: bold; font-size: 14px; }
+        .container { max-width: 900px; margin: 30px auto; background: white; padding: 35px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .reading-box { background: #ecfdf5; border-left: 5px solid var(--secondary); padding: 20px; border-radius: 6px; line-height: 1.7; font-size: 16px; margin-bottom: 30px; }
+        h2 { color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 35px; }
+        .question { margin-bottom: 20px; padding: 15px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; }
+        input[type="text"], select { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 15px; margin: 4px 0; }
+        input[type="text"].long { width: 100%; margin-top: 8px; }
+        .warning-modal { display: none; position: fixed; inset: 0; background: rgba(220, 38, 38, 0.96); color: white; z-index: 10000; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+    </style>
+</head>
+<body class="notranslate">
+
+<div id="locked-screen" style="display: none;">
+    <div class="card-start">
+        <h1>🚫 Attempt Already Used</h1>
+        <p>You have already started or completed <strong>Model 2</strong> on this device.</p>
+        <p style="color: #94a3b8; font-size: 14px;">Only one attempt is allowed. Contact your teacher if you need assistance.</p>
+    </div>
+</div>
+
+<div id="start-screen">
+    <div class="card-start">
+        <h1>Integrative English Test - 1° Año</h1>
+        <p><strong>Model 2 (1st, 2nd &amp; 3rd Terms)</strong> | Time limit: 60 minutes</p>
+        <p style="font-size: 14px; color: #fca5a5;">⚠️ Warning: Only ONE attempt allowed. Exiting fullscreen or switching tabs deducts <strong>-0.50 pts</strong> per infraction.</p>
+        <input type="text" id="st-name" placeholder="Student's Full Name">
+        <input type="text" id="st-course" placeholder="Class / Division (e.g. 1° 2°)">
+        <button type="button" id="btn-start">Start Exam</button>
+    </div>
+</div>
+
+<div id="warning-modal" class="warning-modal">
+    <h1>⚠️ SECURITY PENALTY (-0.50 PTS)!</h1>
+    <p style="font-size: 20px;">You exited fullscreen or left the exam tab/window.<br>This infraction has been logged and 0.50 points have been deducted.</p>
+    <button type="button" style="background: white; color: #dc2626;" id="btn-return">Return to Exam</button>
+</div>
+
+<div id="end-screen" style="display: none;">
+    <div class="card-start">
+        <h1>✅ Exam Completed</h1>
+        <p>Click the button below to generate and save your <strong>PDF Report</strong> (select "Save as PDF" in the print window) and deliver it to your teacher.</p>
+        <button type="button" id="btn-pdf" style="background: #16a34a;">📄 Generate &amp; Save PDF Report</button>
+    </div>
+</div>
+
+<header>
+    <div><strong>INTEGRATIVE TEST - MODEL 2 (1° AÑO)</strong> | <span id="display-student"></span></div>
+    <div style="display: flex; gap: 15px; align-items: center;">
+        <div id="alert-badge">Penalties: 0 (-0.00 pts)</div>
+        <div id="timer">60:00</div>
+    </div>
+</header>
+
+<div class="container" id="exam-content">
+    <h2>1. Reading Comprehension</h2>
+    <p>Read the text carefully and complete all the activities below.</p>
+    <div class="reading-box">
+        <p>Hi! My name is Lucas and I am fourteen years old. I am from Uruguay, but now I live in Palermo, Buenos Aires, with my parents and my older sister, Camila. My birthday is in March. My mother's name is Laura; she is a chef and works in a famous restaurant in Recoleta. My father, Diego, is a journalist and writes articles for a newspaper. In my free time, I like riding my bike and playing chess, and I can swim very fast, though I can't cook at all!</p>
+        <p>Camila is nineteen years old and she goes to university. On weekdays, she wakes up at 7:00 AM, brushes her teeth, and takes the subway to her faculty. She doesn't like watching TV, so in the evenings she reads novels or listens to jazz music. Camila wants to be a lawyer because she wants to defend human rights. At our school, students can use tablets in the library during breaks, but we can't eat food inside the classrooms.</p>
+        <p>Today is Sunday, and it is 4:00 PM right now! We are not working or studying. We are in Bosques de Palermo with our dog, Milo! At this moment, my mum is reading a magazine under a tree, Camila is skating on the path, and I am listening to a podcast. Next month is July, and my family wants a winter trip to Bariloche because we want to see the snow!</p>
+    </div>
+
+    <h2>2. True or False? (Auto-graded) &amp; Justification (Teacher Review on b &amp; d)</h2>
+    <div class="question">
+        <p><strong>a)</strong> Lucas's mother works as a journalist. 
+            <select id="q2_a_tf"><option value="">-- Select --</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option></select>
+        </p>
+    </div>
+    <div class="question">
+        <p><strong>b)</strong> Camila travels to university by subway on weekdays. 
+            <select id="q2_b_tf"><option value="">-- Select --</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option></select>
+        </p>
+        <input type="text" class="long" id="q2_b_just" placeholder="[Teacher Review - 1.00 pt] Justify your answer using information from the text...">
+    </div>
+    <div class="question">
+        <p><strong>c)</strong> Students have permission to eat inside their classrooms. 
+            <select id="q2_c_tf"><option value="">-- Select --</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option></select>
+        </p>
+    </div>
+    <div class="question">
+        <p><strong>d)</strong> Right now, Camila is skating in Bosques de Palermo. 
+            <select id="q2_d_tf"><option value="">-- Select --</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option></select>
+        </p>
+        <input type="text" class="long" id="q2_d_just" placeholder="[Teacher Review - 1.00 pt] Justify your answer using information from the text...">
+    </div>
+
+    <h2>3. Vocabulary: Match the definitions (1-5) with the correct words (A-E)</h2>
+    <div class="question">
+        <p><strong>1. A person who writes news stories for a newspaper or TV</strong>: 
+            <select id="q3_1"><option value="">-- Choose --</option><option value="A">A. Lawyer</option><option value="B">B. Chef</option><option value="C">C. Journalist</option><option value="D">D. March</option><option value="E">E. Subway</option></select>
+        </p>
+        <p><strong>2. A professional cook in a restaurant or hotel</strong>: 
+            <select id="q3_2"><option value="">-- Choose --</option><option value="A">A. Lawyer</option><option value="B">B. Chef</option><option value="C">C. Journalist</option><option value="D">D. March</option><option value="E">E. Subway</option></select>
+        </p>
+        <p><strong>3. A person who advises people about the law and represents them in court</strong>: 
+            <select id="q3_3"><option value="">-- Choose --</option><option value="A">A. Lawyer</option><option value="B">B. Chef</option><option value="C">C. Journalist</option><option value="D">D. March</option><option value="E">E. Subway</option></select>
+        </p>
+        <p><strong>4. An underground train system in a city</strong>: 
+            <select id="q3_4"><option value="">-- Choose --</option><option value="A">A. Lawyer</option><option value="B">B. Chef</option><option value="C">C. Journalist</option><option value="D">D. March</option><option value="E">E. Subway</option></select>
+        </p>
+        <p><strong>5. The third month of the year</strong>: 
+            <select id="q3_5"><option value="">-- Choose --</option><option value="A">A. Lawyer</option><option value="B">B. Chef</option><option value="C">C. Journalist</option><option value="D">D. March</option><option value="E">E. Subway</option></select>
+        </p>
+    </div>
+
+    <h2>4. Integrative Grammar: Fill in the gaps</h2>
+    <p>Complete each sentence with the correct word or verb form.</p>
+    <div class="question" style="line-height: 2.3;">
+        1. Lucas likes <input type="text" id="q4_1" size="14"> (ride) his bike, and he <input type="text" id="q4_1b" size="10"> (can / swim) very fast.<br>
+        2. Every evening, Camila <input type="text" id="q4_2" size="12"> (read) novels, and she <input type="text" id="q4_2b" size="15"> (not / watch) TV.<br>
+        3. Look! Laura <input type="text" id="q4_3" size="14"> (read) a magazine under a tree right now.<br>
+        4. Diego is Lucas's father. <input type="text" id="q4_4" size="10"> (His / Her / Their) articles are interesting, and that is <input type="text" id="q4_4b" size="15"> (Laura / restaurant).<br>
+        5. Camila <input type="text" id="q4_5" size="18"> (want / defend) human rights, and her family <input type="text" id="q4_5b" size="12"> (want) a winter trip.
+    </div>
+
+    <h2>5. Multiple Choice &amp; Justification (Teacher Review on b)</h2>
+    <div class="question">
+        <p><strong>a)</strong> Which sentence is grammatically CORRECT?</p>
+        <select id="q5_a_mc">
+            <option value="">-- Select option --</option>
+            <option value="A">A. Lucas can't cooks at all.</option>
+            <option value="B">B. Lucas can't cook at all.</option>
+            <option value="C">C. Lucas doesn't can cook at all.</option>
+        </select>
+    </div>
+    <div class="question">
+        <p><strong>b)</strong> "We ________ to see the snow in Bariloche next month."</p>
+        <select id="q5_b_mc">
+            <option value="">-- Select option --</option>
+            <option value="A">A. wants</option>
+            <option value="B">B. want</option>
+            <option value="C">C. wanting</option>
+        </select>
+        <input type="text" class="long" id="q5_b_just" placeholder="[Teacher Review - 1.00 pt] Explain why you chose this verb form (subject + verb pattern)...">
+    </div>
+
+    <h2>6. Put the words in order to make correct sentences or questions</h2>
+    <div class="question">
+        <p><strong>a)</strong> eat / classrooms / can't / Students / in / the / .</p>
+        <input type="text" class="long" id="q6_a" placeholder="Write the sentence here...">
+    </div>
+    <div class="question">
+        <p><strong>b)</strong> Does / in / work / Laura / Recoleta / ?</p>
+        <input type="text" class="long" id="q6_b" placeholder="Write the question here...">
+    </div>
+    <div class="question">
+        <p><strong>c)</strong> listening / now / I / a / right / to / podcast / am / .</p>
+        <input type="text" class="long" id="q6_c" placeholder="Write the sentence here...">
+    </div>
+    <div class="question">
+        <p><strong>d)</strong> name / Laura / mother's / My / is / .</p>
+        <input type="text" class="long" id="q6_d" placeholder="Write the sentence here...">
+    </div>
+
+    <div style="text-align: center; margin-top: 40px;">
+        <button type="button" id="btn-finish" style="background: #065f46; font-size: 18px; padding: 15px 40px;">Finish &amp; Generate PDF Report</button>
+    </div>
+</div>
+
+<script>
+    var EXAM_KEY = "CABA_1ERO_INTEGRADORA_M2_V1";
+    var MODEL_NAME = "Model 2 - Integrative Exam (1° Año CABA)";
+    var studentName = "", studentCourse = "";
+    var totalSeconds = 60 * 60;
+    var timeLeft = totalSeconds;
+    var timerInterval = null;
+    var startTimeObj = null, endTimeObj = null;
+    var lastLeaveTime = null;
+    var securityLogs = [];
+    var examStarted = false, examFinished = false;
+    var autoScore = 0;
+
+    if (localStorage.getItem(EXAM_KEY) === "LOCKED") {
+        document.getElementById("start-screen").style.display = "none";
+        document.getElementById("locked-screen").style.display = "flex";
+    }
+
+    function recordPenalty(reason) {
+        var now = new Date();
+        lastLeaveTime = now;
+        securityLogs.push({ time: now.toLocaleTimeString(), reason: reason, duration: "Active/Returned" });
+        var pen = (securityLogs.length * 0.5).toFixed(2);
+        document.getElementById("alert-badge").innerText = "Penalties: " + securityLogs.length + " (-" + pen + " pts)";
+        document.getElementById("warning-modal").style.display = "flex";
+    }
+
+    function returnFullscreen() {
+        if (lastLeaveTime && securityLogs.length > 0) {
+            var secsAway = Math.round((new Date() - lastLeaveTime) / 1000);
+            securityLogs[securityLogs.length - 1].duration = secsAway + " sec outside exam";
+            lastLeaveTime = null;
+        }
+        var el = document.documentElement;
+        if (el.requestFullscreen) el.requestFullscreen().catch(function(){});
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        document.getElementById("warning-modal").style.display = "none";
+    }
+
+    function startExam() {
+        if (localStorage.getItem(EXAM_KEY) === "LOCKED") return;
+        studentName = document.getElementById("st-name").value.trim();
+        studentCourse = document.getElementById("st-course").value.trim();
+        if (!studentName || !studentCourse) {
+            alert("Please enter your Full Name and Class/Division.");
+            return;
+        }
+        localStorage.setItem(EXAM_KEY, "LOCKED");
+        startTimeObj = new Date();
+        document.getElementById("display-student").innerText = studentName + " (" + studentCourse + ")";
+        document.getElementById("start-screen").style.display = "none";
+        examStarted = true;
+
+        var el = document.documentElement;
+        if (el.requestFullscreen) el.requestFullscreen().catch(function(){});
+
+        timerInterval = setInterval(function() {
+            timeLeft--;
+            var m = Math.floor(timeLeft / 60).toString().padStart(2, "0");
+            var s = (timeLeft % 60).toString().padStart(2, "0");
+            document.getElementById("timer").innerText = m + ":" + s;
+            if (timeLeft <= 0) finishExam();
+        }, 1000);
+    }
+
+    function finishExam() {
+        if (examFinished) return;
+        examFinished = true;
+        endTimeObj = new Date();
+        clearInterval(timerInterval);
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
+        document.getElementById("warning-modal").style.display = "none";
+        document.getElementById("end-screen").style.display = "flex";
+        openPDFReport();
+    }
+
+    function norm(s) { return s.toLowerCase().trim().replace(/\s+/g, " ").replace(/’/g, "'"); }
+
+    function evalQ(id, validArr, displayAns, pts) {
+        var el = document.getElementById(id);
+        var raw = el ? el.value.trim() : "";
+        if (!raw) return "<div class='item'>⚪ <strong>NOT ANSWERED</strong> (0/" + pts.toFixed(2) + " pts) — Student: <em>(blank)</em> | Correct: <strong>" + displayAns + "</strong></div>";
+        var u = norm(raw), ok = false;
+        for (var i = 0; i < validArr.length; i++) { if (u === norm(validArr[i])) { ok = true; break; } }
+        if (ok) {
+            autoScore += pts;
+            return "<div class='item'>✅ <strong>CORRECT</strong> (+" + pts.toFixed(2) + " pts) — Student: <strong>" + raw + "</strong> | Correct: " + displayAns + "</div>";
+        }
+        return "<div class='item'>❌ <strong>INCORRECT</strong> (0/" + pts.toFixed(2) + " pts) — Student: <span style='color:#dc2626'>" + raw + "</span> | Correct: <strong>" + displayAns + "</strong></div>";
+    }
+
+    function evalManual(id, label, modelAns) {
+        var el = document.getElementById(id);
+        var raw = el ? el.value.trim() : "";
+        if (!raw) return "<div class='item manual'>⚪ <strong>" + label + " (NOT ANSWERED)</strong> — [Teacher Review: 0 / 1.00 pt]<br><em>Suggested answer: " + modelAns + "</em></div>";
+        return "<div class='item manual'>📝 <strong>" + label + " [TEACHER REVIEW — Max: 1.00 pt | Score: ____ ]</strong><br>Student's answer: \"" + raw + "\"<br><em>Suggested answer: " + modelAns + "</em></div>";
+    }
+
+    function openPDFReport() {
+        autoScore = 0;
+        var elapsed = totalSeconds - timeLeft;
+        var resTime = Math.floor(elapsed / 60) + " min " + (elapsed % 60) + " sec";
+        var penaltyTotal = securityLogs.length * 0.5;
+
+        var rows = "";
+        rows += "<h3>Section 2: True or False (Auto: 1.00 pt) &amp; Teacher Review Justifications (2.00 pts)</h3>";
+        rows += evalQ("q2_a_tf", ["FALSE"], "FALSE", 0.25);
+        rows += evalQ("q2_b_tf", ["TRUE"], "TRUE", 0.25);
+        rows += evalManual("q2_b_just", "2.b Justification", "On weekdays, Camila takes the subway to her faculty.");
+        rows += evalQ("q2_c_tf", ["FALSE"], "FALSE", 0.25);
+        rows += evalQ("q2_d_tf", ["TRUE"], "TRUE", 0.25);
+        rows += evalManual("q2_d_just", "2.d Justification", "At this moment, Camila is skating on the path in Bosques de Palermo.");
+
+        rows += "<h3>Section 3: Vocabulary Matching (Auto: 1.00 pt — 0.20 each)</h3>";
+        rows += evalQ("q3_1", ["C"], "C (Journalist)", 0.20);
+        rows += evalQ("q3_2", ["B"], "B (Chef)", 0.20);
+        rows += evalQ("q3_3", ["A"], "A (Lawyer)", 0.20);
+        rows += evalQ("q3_4", ["E"], "E (Subway)", 0.20);
+        rows += evalQ("q3_5", ["D"], "D (March)", 0.20);
+
+        rows += "<h3>Section 4: Integrative Grammar (Auto: 2.50 pts)</h3>";
+        rows += evalQ("q4_1", ["riding"], "riding", 0.25);
+        rows += evalQ("q4_1b", ["can swim"], "can swim", 0.25);
+        rows += evalQ("q4_2", ["reads"], "reads", 0.25);
+        rows += evalQ("q4_2b", ["doesn't watch", "does not watch"], "doesn't watch", 0.25);
+        rows += evalQ("q4_3", ["is reading", "'s reading"], "is reading", 0.25);
+        rows += evalQ("q4_4", ["his"], "His", 0.25);
+        rows += evalQ("q4_4b", ["laura's restaurant"], "Laura's restaurant", 0.25);
+        rows += evalQ("q4_5", ["wants to defend"], "wants to defend", 0.25);
+        rows += evalQ("q4_5b", ["wants"], "wants", 0.5

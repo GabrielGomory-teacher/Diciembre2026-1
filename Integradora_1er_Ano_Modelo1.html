@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Integrative Test - Model 1 (1° Año CABA)</title>
+    <style>
+        :root { --primary: #1e3a8a; --secondary: #2563eb; --danger: #dc2626; --bg: #f1f5f9; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: #1e293b; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+        input, select { user-select: text !important; -webkit-user-select: text !important; }
+        #start-screen, #end-screen, #locked-screen { position: fixed; inset: 0; background: #0f172a; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; padding: 20px; text-align: center; }
+        .card-start { background: #1e293b; padding: 30px; border-radius: 12px; max-width: 520px; width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .card-start input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 16px; }
+        button { background: var(--secondary); color: white; border: none; padding: 12px 24px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; margin: 5px; }
+        button:hover { background: #1d4ed8; }
+        header { position: sticky; top: 0; background: var(--primary); color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+        #timer { font-size: 22px; font-weight: bold; background: #0f172a; padding: 6px 15px; border-radius: 6px; color: #38bdf8; }
+        #alert-badge { background: var(--danger); padding: 6px 12px; border-radius: 6px; font-weight: bold; font-size: 14px; }
+        .container { max-width: 900px; margin: 30px auto; background: white; padding: 35px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .reading-box { background: #eff6ff; border-left: 5px solid var(--secondary); padding: 20px; border-radius: 6px; line-height: 1.7; font-size: 16px; margin-bottom: 30px; }
+        h2 { color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 35px; }
+        .question { margin-bottom: 20px; padding: 15px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; }
+        input[type="text"], select { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 15px; margin: 4px 0; }
+        input[type="text"].long { width: 100%; margin-top: 8px; }
+        .warning-modal { display: none; position: fixed; inset: 0; background: rgba(220, 38, 38, 0.96); color: white; z-index: 10000; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+    </style>
+</head>
+<body class="notranslate">
+
+<div id="locked-screen" style="display: none;">
+    <div class="card-start">
+        <h1>🚫 Attempt Already Used</h1>
+        <p>You have already started or completed <strong>Model 1</strong> on this device.</p>
+        <p style="color: #94a3b8; font-size: 14px;">Only one attempt is allowed. Contact your teacher if you need assistance.</p>
+    </div>
+</div>
+
+<div id="start-screen">
+    <div class="card-start">
+        <h1>Integrative English Test - 1° Año</h1>
+        <p><strong>Model 1 (1st, 2nd &amp; 3rd Terms)</strong> | Time limit: 60 minutes</p>
+        <p style="font-size: 14px; color: #fca5a5;">⚠️ Warning: Only ONE attempt allowed. Exiting fullscreen or switching tabs deducts <strong>-0.50 pts</strong> per infraction.</p>
+        <input type="text" id="st-name" placeholder="Student's Full Name">
+        <input type="text" id="st-course" placeholder="Class / Division (e.g. 1° 2°)">
+        <button type="button" id="btn-start">Start Exam</button>
+    </div>
+</div>
+
+<div id="warning-modal" class="warning-modal">
+    <h1>⚠️ SECURITY PENALTY (-0.50 PTS)!</h1>
+    <p style="font-size: 20px;">You exited fullscreen or left the exam tab/window.<br>This infraction has been logged and 0.50 points have been deducted.</p>
+    <button type="button" style="background: white; color: #dc2626;" id="btn-return">Return to Exam</button>
+</div>
+
+<div id="end-screen" style="display: none;">
+    <div class="card-start">
+        <h1>✅ Exam Completed</h1>
+        <p>Click the button below to generate and save your <strong>PDF Report</strong> (select "Save as PDF" in the print window) and deliver it to your teacher.</p>
+        <button type="button" id="btn-pdf" style="background: #16a34a;">📄 Generate &amp; Save PDF Report</button>
+    </div>
+</div>
+
+<header>
+    <div><strong>INTEGRATIVE TEST - MODEL 1 (1° AÑO)</strong> | <span id="display-student"></span></div>
+    <div style="display: flex; gap: 15px; align-items: center;">
+        <div id="alert-badge">Penalties: 0 (-0.00 pts)</div>
+        <div id="timer">60:00</div>
+    </div>
+</header>
+
+<div class="container" id="exam-content">
+    <h2>1. Reading Comprehension</h2>
+    <p>Read the text carefully and complete all the activities below.</p>
+    <div class="reading-box">
+        <p>Hello! My name is Sofía and I am thirteen years old. I am from Argentina and I live in Caballito, Buenos Aires, with my parents and my twin brother, Mateo. My birthday is in September. My father's name is Carlos; he is an architect and works in an office downtown from Monday to Friday. My mother, Elena, is a vet and works in an animal clinic. In my free time, I like drawing comics and playing volleyball, and I can speak English and Portuguese, though I can't play any musical instrument.</p>
+        <p>Mateo has a different routine. On weekdays, he always gets up at 6:30 AM, has breakfast, and takes the train to school. He doesn't like sports, so after school he studies robotics and practices coding. When he finishes secondary school, Mateo wants to study engineering because he wants to design eco-friendly cars in the future. At weekends, our family usually visits our grandparents' house in Tigre.</p>
+        <p>Today is Saturday, and everything is different! Right now, it is 11:30 AM and we are not staying in the city. We are in Tigre near the river! At this moment, my dad is making sandwiches, Mateo is taking photos of the boats, and I am writing a postcard to my cousin in Córdoba. Next month is December, and we want a great holiday together!</p>
+    </div>
+
+    <h2>2. True or False? (Auto-graded) &amp; Justification (Teacher Review on a &amp; c)</h2>
+    <div class="question">
+        <p><strong>a)</strong> Sofía's father works at an animal clinic. 
+            <select id="q2_a_tf"><option value="">-- Select --</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option></select>
+        </p>
+        <input type="text" class="long" id="q2_a_just" placeholder="[Teacher Review - 1.00 pt] Justify your answer using information from the text...">
+    </div>
+    <div class="question">
+        <p><strong>b)</strong> Mateo goes to school by bus every morning. 
+            <select id="q2_b_tf"><option value="">-- Select --</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option></select>
+        </p>
+    </div>
+    <div class="question">
+        <p><strong>c)</strong> Right now, Mateo is taking photographs of the boats. 
+            <select id="q2_c_tf"><option value="">-- Select --</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option></select>
+        </p>
+        <input type="text" class="long" id="q2_c_just" placeholder="[Teacher Review - 1.00 pt] Justify your answer using information from the text...">
+    </div>
+    <div class="question">
+        <p><strong>d)</strong> Sofía's birthday is in the ninth month of the year. 
+            <select id="q2_d_tf"><option value="">-- Select --</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option></select>
+        </p>
+    </div>
+
+    <h2>3. Vocabulary: Match the definitions (1-5) with the correct words (A-E)</h2>
+    <div class="question">
+        <p><strong>1. A doctor who treats sick or injured animals</strong>: 
+            <select id="q3_1"><option value="">-- Choose --</option><option value="A">A. Architect</option><option value="B">B. Vet</option><option value="C">C. September</option><option value="D">D. Saturday and Sunday</option><option value="E">E. Twin</option></select>
+        </p>
+        <p><strong>2. A person who designs buildings and houses</strong>: 
+            <select id="q3_2"><option value="">-- Choose --</option><option value="A">A. Architect</option><option value="B">B. Vet</option><option value="C">C. September</option><option value="D">D. Saturday and Sunday</option><option value="E">E. Twin</option></select>
+        </p>
+        <p><strong>3. One of two children born at the same time to the same mother</strong>: 
+            <select id="q3_3"><option value="">-- Choose --</option><option value="A">A. Architect</option><option value="B">B. Vet</option><option value="C">C. September</option><option value="D">D. Saturday and Sunday</option><option value="E">E. Twin</option></select>
+        </p>
+        <p><strong>4. The days of the weekend</strong>: 
+            <select id="q3_4"><option value="">-- Choose --</option><option value="A">A. Architect</option><option value="B">B. Vet</option><option value="C">C. September</option><option value="D">D. Saturday and Sunday</option><option value="E">E. Twin</option></select>
+        </p>
+        <p><strong>5. The month between August and October</strong>: 
+            <select id="q3_5"><option value="">-- Choose --</option><option value="A">A. Architect</option><option value="B">B. Vet</option><option value="C">C. September</option><option value="D">D. Saturday and Sunday</option><option value="E">E. Twin</option></select>
+        </p>
+    </div>
+
+    <h2>4. Integrative Grammar: Fill in the gaps</h2>
+    <p>Complete each sentence with the correct word or verb form.</p>
+    <div class="question" style="line-height: 2.3;">
+        1. Sofía likes <input type="text" id="q4_1" size="14"> (draw) comics, and she <input type="text" id="q4_1b" size="10"> (can / speak) two foreign languages.<br>
+        2. Every morning, Mateo <input type="text" id="q4_2" size="12"> (get) up at 6:30, and he <input type="text" id="q4_2b" size="14"> (not / like) sports.<br>
+        3. Look! Carlos <input type="text" id="q4_3" size="14"> (make) sandwiches right now.<br>
+        4. Elena is Sofía's mother. <input type="text" id="q4_4" size="10"> (His / Her / Their) clinic is in Buenos Aires, and that is <input type="text" id="q4_4b" size="15"> (Carlos / office).<br>
+        5. Mateo <input type="text" id="q4_5" size="18"> (want / design) eco-friendly cars, and his family <input type="text" id="q4_5b" size="12"> (want) a holiday in December.
+    </div>
+
+    <h2>5. Multiple Choice &amp; Justification (Teacher Review on a)</h2>
+    <div class="question">
+        <p><strong>a)</strong> "At this moment, my dad ________ sandwiches."</p>
+        <select id="q5_a_mc">
+            <option value="">-- Select option --</option>
+            <option value="A">A. makes</option>
+            <option value="B">B. is making</option>
+            <option value="C">C. make</option>
+        </select>
+        <input type="text" class="long" id="q5_a_just" placeholder="[Teacher Review - 1.00 pt] Explain why you chose this verb tense...">
+    </div>
+    <div class="question">
+        <p><strong>b)</strong> Which sentence is grammatically CORRECT?</p>
+        <select id="q5_b_mc">
+            <option value="">-- Select option --</option>
+            <option value="A">A. We visit our grandparents' house at weekends.</option>
+            <option value="B">B. We visits our grandparent' house at weekends.</option>
+            <option value="C">C. We visiting our grandparents house at weekends.</option>
+        </select>
+    </div>
+
+    <h2>6. Put the words in order to make correct sentences or questions</h2>
+    <div class="question">
+        <p><strong>a)</strong> play / instrument / Sofía / can't / a / musical / .</p>
+        <input type="text" class="long" id="q6_a" placeholder="Write the sentence here...">
+    </div>
+    <div class="question">
+        <p><strong>b)</strong> Does / robotics / after / study / Mateo / school / ?</p>
+        <input type="text" class="long" id="q6_b" placeholder="Write the question here...">
+    </div>
+    <div class="question">
+        <p><strong>c)</strong> writing / now / I / a / right / postcard / am / .</p>
+        <input type="text" class="long" id="q6_c" placeholder="Write the sentence here...">
+    </div>
+    <div class="question">
+        <p><strong>d)</strong> to / holiday / want / We / a / have / great / .</p>
+        <input type="text" class="long" id="q6_d" placeholder="Write the sentence here...">
+    </div>
+
+    <div style="text-align: center; margin-top: 40px;">
+        <button type="button" id="btn-finish" style="background: #16a34a; font-size: 18px; padding: 15px 40px;">Finish &amp; Generate PDF Report</button>
+    </div>
+</div>
+
+<script>
+    var EXAM_KEY = "CABA_1ERO_INTEGRADORA_M1_V1";
+    var MODEL_NAME = "Model 1 - Integrative Exam (1° Año CABA)";
+    var studentName = "", studentCourse = "";
+    var totalSeconds = 60 * 60;
+    var timeLeft = totalSeconds;
+    var timerInterval = null;
+    var startTimeObj = null, endTimeObj = null;
+    var lastLeaveTime = null;
+    var securityLogs = [];
+    var examStarted = false, examFinished = false;
+    var autoScore = 0;
+
+    if (localStorage.getItem(EXAM_KEY) === "LOCKED") {
+        document.getElementById("start-screen").style.display = "none";
+        document.getElementById("locked-screen").style.display = "flex";
+    }
+
+    function recordPenalty(reason) {
+        var now = new Date();
+        lastLeaveTime = now;
+        securityLogs.push({ time: now.toLocaleTimeString(), reason: reason, duration: "Active/Returned" });
+        var pen = (securityLogs.length * 0.5).toFixed(2);
+        document.getElementById("alert-badge").innerText = "Penalties: " + securityLogs.length + " (-" + pen + " pts)";
+        document.getElementById("warning-modal").style.display = "flex";
+    }
+
+    function returnFullscreen() {
+        if (lastLeaveTime && securityLogs.length > 0) {
+            var secsAway = Math.round((new Date() - lastLeaveTime) / 1000);
+            securityLogs[securityLogs.length - 1].duration = secsAway + " sec outside exam";
+            lastLeaveTime = null;
+        }
+        var el = document.documentElement;
+        if (el.requestFullscreen) el.requestFullscreen().catch(function(){});
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        document.getElementById("warning-modal").style.display = "none";
+    }
+
+    function startExam() {
+        if (localStorage.getItem(EXAM_KEY) === "LOCKED") return;
+        studentName = document.getElementById("st-name").value.trim();
+        studentCourse = document.getElementById("st-course").value.trim();
+        if (!studentName || !studentCourse) {
+            alert("Please enter your Full Name and Class/Division.");
+            return;
+        }
+        localStorage.setItem(EXAM_KEY, "LOCKED");
+        startTimeObj = new Date();
+        document.getElementById("display-student").innerText = studentName + " (" + studentCourse + ")";
+        document.getElementById("start-screen").style.display = "none";
+        examStarted = true;
+
+        var el = document.documentElement;
+        if (el.requestFullscreen) el.requestFullscreen().catch(function(){});
+
+        timerInterval = setInterval(function() {
+            timeLeft--;
+            var m = Math.floor(timeLeft / 60).toString().padStart(2, "0");
+            var s = (timeLeft % 60).toString().padStart(2, "0");
+            document.getElementById("timer").innerText = m + ":" + s;
+            if (timeLeft <= 0) finishExam();
+        }, 1000);
+    }
+
+    function finishExam() {
+        if (examFinished) return;
+        examFinished = true;
+        endTimeObj = new Date();
+        clearInterval(timerInterval);
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
+        document.getElementById("warning-modal").style.display = "none";
+        document.getElementById("end-screen").style.display = "flex";
+        openPDFReport();
+    }
+
+    function norm(s) { return s.toLowerCase().trim().replace(/\s+/g, " ").replace(/’/g, "'"); }
+
+    function evalQ(id, validArr, displayAns, pts) {
+        var el = document.getElementById(id);
+        var raw = el ? el.value.trim() : "";
+        if (!raw) return "<div class='item'>⚪ <strong>NOT ANSWERED</strong> (0/" + pts.toFixed(2) + " pts) — Student: <em>(blank)</em> | Correct: <strong>" + displayAns + "</strong></div>";
+        var u = norm(raw), ok = false;
+        for (var i = 0; i < validArr.length; i++) { if (u === norm(validArr[i])) { ok = true; break; } }
+        if (ok) {
+            autoScore += pts;
+            return "<div class='item'>✅ <strong>CORRECT</strong> (+" + pts.toFixed(2) + " pts) — Student: <strong>" + raw + "</strong> | Correct: " + displayAns + "</div>";
+        }
+        return "<div class='item'>❌ <strong>INCORRECT</strong> (0/" + pts.toFixed(2) + " pts) — Student: <span style='color:#dc2626'>" + raw + "</span> | Correct: <strong>" + displayAns + "</strong></div>";
+    }
+
+    function evalManual(id, label, modelAns) {
+        var el = document.getElementById(id);
+        var raw = el ? el.value.trim() : "";
+        if (!raw) return "<div class='item manual'>⚪ <strong>" + label + " (NOT ANSWERED)</strong> — [Teacher Review: 0 / 1.00 pt]<br><em>Suggested answer: " + modelAns + "</em></div>";
+        return "<div class='item manual'>📝 <strong>" + label + " [TEACHER REVIEW — Max: 1.00 pt | Score: ____ ]</strong><br>Student's answer: \"" + raw + "\"<br><em>Suggested answer: " + modelAns + "</em></div>";
+    }
+
+    function openPDFReport() {
+        autoScore = 0;
+        var elapsed = totalSeconds - timeLeft;
+        var resTime = Math.floor(elapsed / 60) + " min " + (elapsed % 60) + " sec";
+        var penaltyTotal = securityLogs.length * 0.5;
+
+        var rows = "";
+        rows += "<h3>Section 2: True or False (Auto: 1.00 pt) &amp; Teacher Review Justifications (2.00 pts)</h3>";
+        rows += evalQ("q2_a_tf", ["FALSE"], "FALSE", 0.25);
+        rows += evalManual("q2_a_just", "2.a Justification", "Her father is an architect (her mother Elena works at an animal clinic).");
+        rows += evalQ("q2_b_tf", ["FALSE"], "FALSE", 0.25);
+        rows += evalQ("q2_c_tf", ["TRUE"], "TRUE", 0.25);
+        rows += evalManual("q2_c_just", "2.c Justification", "At this moment, Mateo is taking photos of the boats in Tigre.");
+        rows += evalQ("q2_d_tf", ["TRUE"], "TRUE", 0.25);
+
+        rows += "<h3>Section 3: Vocabulary Matching (Auto: 1.00 pt — 0.20 each)</h3>";
+        rows += evalQ("q3_1", ["B"], "B (Vet)", 0.20);
+        rows += evalQ("q3_2", ["A"], "A (Architect)", 0.20);
+        rows += evalQ("q3_3", ["E"], "E (Twin)", 0.20);
+        rows += evalQ("q3_4", ["D"], "D (Saturday and Sunday)", 0.20);
+        rows += evalQ("q3_5", ["C"], "C (September)", 0.20);
+
+        rows += "<h3>Section 4: Integrative Grammar (Auto: 2.50 pts — 0.25 each)</h3>";
+        rows += evalQ("q4_1", ["drawing"], "drawing", 0.25);
+        rows += evalQ("q4_1b", ["can speak"], "can speak", 0.25);
+        rows += evalQ("q4_2", ["gets"], "gets", 0.25);
+        rows += evalQ("q4_2b", ["doesn't like", "does not like"], "doesn't like", 0.25);
+        rows += evalQ("q4_3", ["is making", "'s making"], "is making", 0.25);
+        rows += evalQ("q4_4", ["her"], "Her", 0.25);
+        rows += evalQ("q4_4b", ["carlos's office", "carlos' office"], "Carlos's office", 0.25);
+        rows += evalQ("q4_5", ["wants to design"], "wants to design", 0.25);
+        rows += evalQ("q4_5b", ["wants"], "wants", 0.25);
+        // Bonus 0.25 alignment adjustment on 4.5b -> 0.50 to sum exact 2.50
+        autoScore += (norm(document.getElementById("q4_5b").value) === "wants") ? 0.25 : 0;
+
+        rows += "<h3>Section 5: Multiple Choice (Auto: 0.50 pt) &amp; Teacher Review Justification (1.00 pt)</h3>";
+        rows += evalQ("q5_a_mc", ["B"], "B (is making)", 0.25);
+        rows += evalManual("q5_a_just", "5.a Justification", "'At this moment' indicates an action happening now -> Present Continuous (is + -ing).");
+        rows += evalQ("q5_b_mc", ["A"], "A (We visit our grandparents' house at weekends.)", 0.25);
+
+        rows += "<h3>Section 6: Put the words in order (Auto: 2.00 pts — 0.50 each)</h3>";
+        rows += evalQ("q6_a", ["Sofía can't play a musical instrument.", "Sofía can't play a musical instrument", "Sofia can't play a musical instrument.", "Sofia can't play a musical instrument", "Sofía cannot play a musical instrument.", "Sofia cannot play a musical instrument."], "Sofía can't play a musical instrument.", 0.50);
+        rows += evalQ("q6_b", ["Does Mateo study robotics after school?", "Does Mateo study robotics after school"], "Does Mateo study robotics after school?", 0.50);
+        rows += evalQ("q6_c", ["I am writing a postcard right now.", "I am writing a postcard right now", "I'm writing a postcard right now.", "I'm writing a postcard right now"], "I am writing a postcard right now.", 0.50);
+        rows += evalQ("q6_d", ["We want to have a great holiday.", "We want to have a great holiday"], "We want to have a great holiday.", 0.50);
+
+        var netAuto = Math.max(0, autoScore - penaltyTotal);
+        var secHtml = "<p><strong>No security infractions recorded (0 penalties).</strong></p>";
+        if (securityLogs.length > 0) {
+            secHtml = "<ul>";
+            for (var j = 0; j < securityLogs.length; j++) {
+                secHtml += "<li><strong>[" + securityLogs[j].time + "]</strong> " + securityLogs[j].reason + " (" + securityLogs[j].duration + ") — <em>Penalty: -0.50 pts</em></li>";
+            }
+            secHtml += "</ul><p style='font-size:12px;color:#475569;'>*Note: Browser security sandboxing prevents reading external tab URLs; exact exit timestamps and away durations are logged above.</p>";
+        }
+
+        var win = window.open("", "_blank");
+        win.document.write("<!DOCTYPE html><html><head><title>PDF Report - " + studentName + "</title><style>");
+        win.document.write("body{font-family:Arial,sans-serif;padding:25px;color:#1e293b;line-height:1.45;font-size:13px;}");
+        win.document.write(".box{border:1px solid #cbd5e1;padding:15px;border-radius:8px;margin-bottom:15px;background:#f8fafc;}");
+        win.document.write("h1{color:#1e3a8a;margin:0 0 10px 0;font-size:20px;} h3{color:#1e3a8a;border-bottom:1px solid #cbd5e1;padding-bottom:4px;margin-top:18px;}");
+        win.document.write(".item{padding:5px 0;border-bottom:1px dashed #e2e8f0;} .manual{background:#fefce8;padding:8px;border-left:3px solid #eab308;margin:5px 0;}");
+        win.document.write(".score-box{background:#eff6ff;border:2px solid #2563eb;padding:15px;border-radius:8px;font-size:14px;}");
+        win.document.write("</style></head><body>");
+        win.document.write("<h1>OFFICIAL EXAM REPORT — " + MODEL_NAME + "</h1>");
+        win.document.write("<div class='box'><strong>Student:</strong> " + studentName + " | <strong>Class:</strong> " + studentCourse + "<br>");
+        win.document.write("<strong>Date:</strong> " + startTimeObj.toLocaleDateString() + " | <strong>Start Time:</strong> " + startTimeObj.toLocaleTimeString() + " | <strong>End Time:</strong> " + endTimeObj.toLocaleTimeString() + " | <strong>Resolution Time:</strong> " + resTime + "</div>");
+        win.document.write("<div class='box'><strong>Security &amp; Fullscreen Activity Log:</strong>" + secHtml + "</div>");
+        win.document.write("<div class='score-box'><strong>GRADING SUMMARY (Scale 1 to 10):</strong><br>");
+        win.document.write("• Auto-graded Sections Score: <strong>" + autoScore.toFixed(2) + " / 7.00 pts</strong><br>");
+        win.document.write("• Fullscreen/Tab Penalties (" + securityLogs.length + " x -0.50): <strong style='color:#dc2626;'>-" + penaltyTotal.toFixed(2) + " pts</strong><br>");
+        win.document.write("• Net Auto-graded Score (after penalties): <strong>" + netAuto.toFixed(2) + " / 7.00 pts</strong><br>");
+        win.document.write("• Teacher Manual Review (3 Open Items x 1.00 pt): <strong>_____ / 3.00 pts</strong><br>");
+        win.document.write("• <strong>FINAL GRADE: _____ / 10.00 pts</strong></div>");
+        win.document.write(rows);
+        win.document.write("<script>window.onload=function(){window.print();};<\/script></body></html>");
+        win.document.close();
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        document.getElementById("btn-start").addEventListener("click", startExam);
+        document.getElementById("btn-return").addEventListener("click", returnFullscreen);
+        document.getElementById("btn-finish").addEventListener("click", finishExam);
+        document.getElementById("btn-pdf").addEventListener("click", openPDFReport);
+
+        document.addEventListener("contextmenu", function(e) { e.preventDefault(); });
+        document.addEventListener("keydown", function(e) {
+            var k = e.key ? e.key.toLowerCase() : "";
+            if ((e.ctrlKey && ["c","v","x","u","s","p","a"].indexOf(k) !== -1) || e.key === "F12") {
+                e.preventDefault();
+            }
+        });
+        document.addEventListener("fullscreenchange", function() {
+            if (examStarted && !examFinished && !document.fullscreenElement) {
+                recordPenalty("Exited Fullscreen Mode");
+            }
+        });
+        document.addEventListener("visibilitychange", function() {
+            if (examStarted && !examFinished && document.hidden) {
+                recordPenalty("Switched Tab or Minimized Browser Window");
+            }
+        });
+    });
+</script>
+</body>
+</html>
