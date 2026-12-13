@@ -34,8 +34,11 @@
         <h1>🚫 Attempt Already Used</h1>
         <p>You have already started or completed <strong>Model 1</strong> on this device.</p>
         <p style="color: #94a3b8; font-size: 14px;">Only one attempt is allowed. Contact your teacher if you need assistance.</p>
+        <hr style="border: 0; border-top: 1px solid #334155; margin: 20px 0;">
+        <button type="button" id="btn-teacher-unlock" style="background: transparent; border: 1px solid #475569; color: #94a3b8; font-size: 12px; padding: 6px 14px;">🔑 Acceso Docente</button>
     </div>
 </div>
+
 
 <div id="start-screen">
     <div class="card-start">
@@ -358,6 +361,17 @@
         document.getElementById("btn-return").addEventListener("click", returnFullscreen);
         document.getElementById("btn-finish").addEventListener("click", finishExam);
         document.getElementById("btn-pdf").addEventListener("click", openPDFReport);
+        document.getElementById("btn-teacher-unlock").addEventListener("click", function() {
+            var pass = prompt("Ingrese clave maestra docente para habilitar un nuevo intento:");
+            if (pass === "Unlock1733") {
+                localStorage.removeItem(EXAM_KEY);
+                alert("Intento desbloqueado correctamente.");
+                location.reload();
+            } else if (pass !== null) {
+                alert("Clave incorrecta.");
+            }
+        });
+
 
         document.addEventListener("contextmenu", function(e) { e.preventDefault(); });
         document.addEventListener("keydown", function(e) {
