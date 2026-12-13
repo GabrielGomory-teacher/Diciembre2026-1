@@ -34,8 +34,11 @@
         <h1>🚫 Attempt Already Used</h1>
         <p>You have already started or completed <strong>Model 2</strong> on this device.</p>
         <p style="color: #94a3b8; font-size: 14px;">Only one attempt is allowed. Contact your teacher if you need assistance.</p>
+        <hr style="border: 0; border-top: 1px solid #334155; margin: 20px 0;">
+        <button type="button" id="btn-teacher-unlock" style="background: transparent; border: 1px solid #475569; color: #94a3b8; font-size: 12px; padding: 6px 14px;">🔑 Acceso Docente</button>
     </div>
 </div>
+
 
 <div id="start-screen">
     <div class="card-start">
@@ -306,3 +309,79 @@
         rows += evalQ("q4_4b", ["laura's restaurant"], "Laura's restaurant", 0.25);
         rows += evalQ("q4_5", ["wants to defend"], "wants to defend", 0.25);
         rows += evalQ("q4_5b", ["wants"], "wants", 0.5
+    rows += "<h3>Section 5: Multiple Choice (Auto: 0.50 pt) &amp; Teacher Review Justification (1.00 pt)</h3>";
+        rows += evalQ("q5_a_mc", ["B"], "B (Lucas can't cook at all.)", 0.25);
+        rows += evalQ("q5_b_mc", ["B"], "B (want)", 0.25);
+        rows += evalManual("q5_b_just", "5.b Justification", "Subject 'We' takes base verb 'want' (no -s) followed by 'to + infinitive' ('to see').");
+
+        rows += "<h3>Section 6: Put the words in order (Auto: 2.00 pts — 0.50 each)</h3>";
+        rows += evalQ("q6_a", ["Students can't eat in the classrooms.", "Students can't eat in the classrooms", "Students cannot eat in the classrooms.", "Students cannot eat in the classrooms"], "Students can't eat in the classrooms.", 0.50);
+        rows += evalQ("q6_b", ["Does Laura work in Recoleta?", "Does Laura work in Recoleta"], "Does Laura work in Recoleta?", 0.50);
+        rows += evalQ("q6_c", ["I am listening to a podcast right now.", "I am listening to a podcast right now", "I'm listening to a podcast right now.", "I'm listening to a podcast right now"], "I am listening to a podcast right now.", 0.50);
+        rows += evalQ("q6_d", ["My mother's name is Laura.", "My mother's name is Laura"], "My mother's name is Laura.", 0.50);
+
+        var netAuto = Math.max(0, autoScore - penaltyTotal);
+        var secHtml = "<p><strong>No security infractions recorded (0 penalties).</strong></p>";
+        if (securityLogs.length > 0) {
+            secHtml = "<ul>";
+            for (var j = 0; j < securityLogs.length; j++) {
+                secHtml += "<li><strong>[" + securityLogs[j].time + "]</strong> " + securityLogs[j].reason + " (" + securityLogs[j].duration + ") — <em>Penalty: -0.50 pts</em></li>";
+            }
+            secHtml += "</ul><p style='font-size:12px;color:#475569;'>*Note: Browser security sandboxing prevents reading external tab URLs; exact exit timestamps and away durations are logged above.</p>";
+        }
+
+        var win = window.open("", "_blank");
+        win.document.write("<!DOCTYPE html><html><head><title>PDF Report - " + studentName + "</title><style>");
+        win.document.write("body{font-family:Arial,sans-serif;padding:25px;color:#1e293b;line-height:1.45;font-size:13px;}");
+        win.document.write(".box{border:1px solid #cbd5e1;padding:15px;border-radius:8px;margin-bottom:15px;background:#f8fafc;}");
+        win.document.write("h1{color:#065f46;margin:0 0 10px 0;font-size:20px;} h3{color:#065f46;border-bottom:1px solid #cbd5e1;padding-bottom:4px;margin-top:18px;}");
+        win.document.write(".item{padding:5px 0;border-bottom:1px dashed #e2e8f0;} .manual{background:#fefce8;padding:8px;border-left:3px solid #eab308;margin:5px 0;}");
+        win.document.write(".score-box{background:#ecfdf5;border:2px solid #059669;padding:15px;border-radius:8px;font-size:14px;}");
+        win.document.write("</style></head><body>");
+        win.document.write("<h1>OFFICIAL EXAM REPORT — " + MODEL_NAME + "</h1>");
+        win.document.write("<div class='box'><strong>Student:</strong> " + studentName + " | <strong>Class:</strong> " + studentCourse + "<br>");
+        win.document.write("<strong>Date:</strong> " + startTimeObj.toLocaleDateString() + " | <strong>Start Time:</strong> " + startTimeObj.toLocaleTimeString() + " | <strong>End Time:</strong> " + endTimeObj.toLocaleTimeString() + " | <strong>Resolution Time:</strong> " + resTime + "</div>");
+        win.document.write("<div class='box'><strong>Security &amp; Fullscreen Activity Log:</strong>" + secHtml + "</div>");
+        win.document.write("<div class='score-box'><strong>GRADING SUMMARY (Scale 1 to 10):</strong><br>");
+        win.document.write("• Auto-graded Sections Score: <strong>" + autoScore.toFixed(2) + " / 7.00 pts</strong><br>");
+        win.document.write("• Fullscreen/Tab Penalties (" + securityLogs.length + " x -0.50): <strong style='color:#dc2626;'>-" + penaltyTotal.toFixed(2) + " pts</strong><br>");
+        win.document.write("• Net Auto-graded Score (after penalties): <strong>" + netAuto.toFixed(2) + " / 7.00 pts</strong><br>");
+        win.document.write("• Teacher Manual Review (3 Open Items x 1.00 pt): <strong>_____ / 3.00 pts</strong><br>");
+        win.document.write("• <strong>FINAL GRADE: _____ / 10.00 pts</strong></div>");
+        win.document.write(rows);
+        win.document.write("<script>window.onload=function(){window.print();};<\/script></body></html>");
+        win.document.close();
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        document.getElementById("btn-start").addEventListener("click", startExam);
+        document.getElementById("btn-return").addEventListener("click", returnFullscreen);
+        document.getElementById("btn-finish").addEventListener("click", finishExam);
+        document.getElementById("btn-pdf").addEventListener("click", openPDFReport);
+        document.getElementById("btn-teacher-unlock").addEventListener("click", function() {
+            var pass = prompt("Ingrese clave maestra docente para habilitar un nuevo intento:");
+            if (pass === "Unlock1733") {
+                localStorage.removeItem(EXAM_KEY);
+                alert("Intento desbloqueado correctamente.");
+                location.reload();
+            } else if (pass !== null) {
+                alert("Clave incorrecta.");
+            }
+        });
+
+
+        document.addEventListener("contextmenu", function(e) { e.preventDefault(); });
+        document.addEventListener("keydown", function(e) {
+            var k = e.key ? e.key.toLowerCase() : "";
+            if ((e.ctrlKey && ["c","v","x","u","s","p","a"].indexOf(k) !== -1) || e.key === "F12") e.preventDefault();
+        });
+        document.addEventListener("fullscreenchange", function() {
+            if (examStarted && !examFinished && !document.fullscreenElement) recordPenalty("Exited Fullscreen Mode");
+        });
+        document.addEventListener("visibilitychange", function() {
+            if (examStarted && !examFinished && document.hidden) recordPenalty("Switched Tab or Minimized Browser Window");
+        });
+    });
+</script>
+</body>
+</html>
