@@ -39,7 +39,6 @@
     </div>
 </div>
 
-
 <div id="start-screen">
     <div class="card-start">
         <h1>Integrative English Test - 1st year</h1>
@@ -308,8 +307,9 @@
         rows += evalQ("q4_4", ["his"], "His", 0.25);
         rows += evalQ("q4_4b", ["laura's restaurant"], "Laura's restaurant", 0.25);
         rows += evalQ("q4_5", ["wants to defend"], "wants to defend", 0.25);
-        rows += evalQ("q4_5b", ["wants"], "wants", 0.5
-    rows += "<h3>Section 5: Multiple Choice (Auto: 0.50 pt) &amp; Teacher Review Justification (1.00 pt)</h3>";
+        rows += evalQ("q4_5b", ["wants"], "wants", 0.50);
+
+        rows += "<h3>Section 5: Multiple Choice (Auto: 0.50 pt) &amp; Teacher Review Justification (1.00 pt)</h3>";
         rows += evalQ("q5_a_mc", ["B"], "B (Lucas can't cook at all.)", 0.25);
         rows += evalQ("q5_b_mc", ["B"], "B (want)", 0.25);
         rows += evalManual("q5_b_just", "5.b Justification", "Subject 'We' takes base verb 'want' (no -s) followed by 'to + infinitive' ('to see').");
@@ -358,6 +358,7 @@
         document.getElementById("btn-return").addEventListener("click", returnFullscreen);
         document.getElementById("btn-finish").addEventListener("click", finishExam);
         document.getElementById("btn-pdf").addEventListener("click", openPDFReport);
+
         document.getElementById("btn-teacher-unlock").addEventListener("click", function() {
             var pass = prompt("Ingrese clave maestra docente para habilitar un nuevo intento:");
             if (pass === "Unlock1733") {
@@ -368,7 +369,6 @@
                 alert("Clave incorrecta.");
             }
         });
-
 
         document.addEventListener("contextmenu", function(e) { e.preventDefault(); });
         document.addEventListener("keydown", function(e) {
